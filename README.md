@@ -1,58 +1,165 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Inventory MCP Server
 
-## About Laravel
+A Laravel-based Model Context Protocol (MCP) server that enables AI clients to access product information, monitor stock levels, and analyze inventory data.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Product lookup by SKU.
+- Product listing with pagination.
+- Low-stock product detection.
+- Inventory policy resource.
+- Inventory analysis prompt.
+- Read-only MCP tools.
+- Input validation and structured responses.
+- Local STDIO and HTTP transport support.
+- Layered application architecture.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+- PHP
+- Laravel 13
+- Laravel MCP
+- Eloquent ORM
+- Model Context Protocol (MCP)
+- MCP Inspector
+- Automated Feature Testing
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## MCP Capabilities
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Tools
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+| Tool Class | Description |
+|---|---|
+| `GetProductBySkuTool` | Retrieves product information using its SKU. |
+| `GetProductsTool` | Retrieves a paginated list of products. |
+| `GetLowStockProductsTool` | Identifies products with low inventory levels. |
 
-## Agentic Development
+### Resources
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Resource Class | Description |
+|---|---|
+| `InventoryPolicyResource` | Provides inventory management policies to AI clients. |
 
-```bash
-composer require laravel/boost --dev
+### Prompts
 
-php artisan boost:install
+| Prompt Class | Description |
+|---|---|
+| `AnalyzeInventoryPrompt` | Provides a reusable prompt for inventory analysis. |
+
+## Architecture
+
+The project uses a layered architecture to separate MCP interactions from business logic and database operations.
+
+```text
+AI Client / MCP Inspector
+          |
+     MCP Server
+          |
+       MCP Tools
+          |
+     Service Layer
+          |
+   Repository Layer
+          |
+       Database
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Data Transfer Objects (DTOs) are used to transfer structured data between application layers.
 
-## Contributing
+## Installation
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 1. Clone the repository
 
-## Code of Conduct
+```bash
+git clone <repository-url>
+cd <project-directory>
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. Install dependencies
 
-## Security Vulnerabilities
+```bash
+composer install
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 3. Configure the environment
 
-## License
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Configure the database connection in your local `.env` file.
+
+### 4. Run database migrations
+
+```bash
+php artisan migrate
+```
+
+## MCP Server Configuration
+
+The server supports two communication transports:
+
+| Transport | Configuration |
+|---|---|
+| STDIO | `inventory` |
+| HTTP | `/mcp/inventory` |
+
+The MCP server is registered only in the local and testing environments.
+
+## Testing with MCP Inspector
+
+### STDIO Transport
+
+```bash
+php artisan mcp:inspector inventory
+```
+
+### HTTP Transport
+
+Start the Laravel application:
+
+```bash
+php artisan serve
+```
+
+Then launch the Inspector in another terminal:
+
+```bash
+php artisan mcp:inspector mcp/inventory
+```
+
+Connect to the server to discover and test its tools, resources, and prompts.
+
+## Example Use Cases
+
+AI clients can use the server to answer questions such as:
+
+- Find a product using its SKU.
+- Show available products.
+- Which products have low stock?
+- What are the inventory management policies?
+- Analyze the current inventory status.
+
+## MCP Inspector Demo
+
+![MCP Inspector](docs/screenshots/mcp-inspector.png)
+
+## Automated Testing
+
+Run the existing test suite:
+
+```bash
+php artisan test
+```
+
+## Security
+
+The MCP tools are designed for read-only inventory operations.
+
+The server is intended for local development and testing. Authentication, authorization, and additional security controls are required before exposing the HTTP endpoint in production.
+
+## Project Purpose
+
+This personal project demonstrates practical experience with MCP integration, Laravel application architecture, AI tool integration, and structured access to business data.
