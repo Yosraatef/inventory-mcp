@@ -8,4 +8,5 @@ use App\Mcp\Servers\InventoryServer;
 
 if (app()->environment('local', 'testing')) {
     Mcp::local('inventory', InventoryServer::class);
+    Mcp::web('/mcp/inventory', InventoryServer::class);
 }
